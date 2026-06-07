@@ -1,0 +1,603 @@
+:root {
+    /* 8bit Retro Palette */
+    --bg-color: #1a1a24;
+    --text-color: #e0f8cf;
+    --retro-green: #8bac0f;
+    --retro-darkgreen: #306230;
+    --retro-red: #e52521;
+    --retro-blue: #2c339e;
+    --retro-yellow: #f5d13f;
+    --retro-white: #fcfcfc;
+    --retro-gray: #7a7a7a;
+    
+    --font-heading: 'Press Start 2P', 'Courier New', monospace;
+    --font-body: 'DotGothic16', 'Courier New', monospace;
+    
+    --border-style: 4px solid var(--retro-white);
+    --shadow-retro: 4px 4px 0px rgba(0, 0, 0, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #000;
+    color: var(--text-color);
+    font-family: var(--font-body);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#game-container {
+    width: 1024px;
+    height: 640px;
+    background-color: var(--bg-color);
+    position: relative;
+    border: 8px solid var(--retro-gray);
+    border-radius: 4px;
+    box-shadow: var(--shadow-retro);
+    overflow: hidden;
+    image-rendering: pixelated; /* ピクセルアートをくっきり表示 */
+}
+
+/* 画面共通 */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    padding: 30px;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* タイトルテキスト */
+.game-title {
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    text-align: center;
+    margin-bottom: 10px;
+    color: var(--retro-white);
+    text-shadow: 4px 4px 0px var(--retro-blue);
+    letter-spacing: 2px;
+}
+
+.neon-text {
+    color: var(--retro-yellow);
+    text-shadow: 4px 4px 0px var(--retro-red);
+}
+
+.game-subtitle {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    text-align: center;
+    color: var(--retro-gray);
+    margin-bottom: 40px;
+}
+
+/* メニューレイアウト */
+.menu-layout {
+    display: flex;
+    gap: 30px;
+    flex: 1;
+}
+
+.menu-panel {
+    background: rgba(0, 0, 0, 0.8);
+    border: var(--border-style);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-left {
+    flex: 2;
+}
+
+.menu-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel-title {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    color: var(--retro-yellow);
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--retro-gray);
+    padding-bottom: 10px;
+}
+
+/* 曲リスト */
+.song-list-container {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 10px;
+}
+
+.song-list-container::-webkit-scrollbar {
+    width: 12px;
+}
+.song-list-container::-webkit-scrollbar-track {
+    background: #000;
+    border-left: 2px solid var(--retro-gray);
+}
+.song-list-container::-webkit-scrollbar-thumb {
+    background: var(--retro-gray);
+    border: 2px solid #000;
+}
+
+.song-item {
+    background: #000;
+    border: 2px solid var(--retro-gray);
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+}
+
+.song-item:hover {
+    border-color: var(--retro-white);
+    background: #222;
+}
+
+.song-item.active {
+    border-color: var(--retro-yellow);
+    background: var(--retro-blue);
+    color: var(--retro-white);
+}
+
+.song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+/* 難易度セレクター */
+.difficulty-selector {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    background: #111;
+    border: 2px solid var(--retro-gray);
+    padding: 4px;
+}
+
+.diff-btn {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    cursor: pointer;
+    font-family: var(--font-heading);
+    color: var(--retro-gray);
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    font-size: 1.1rem;
+}
+
+.diff-btn input {
+    display: none;
+}
+
+.diff-btn:has(input:checked) {
+    background: var(--retro-blue);
+    color: var(--retro-white);
+    border-color: var(--retro-yellow);
+}
+
+.diff-btn:hover:not(:has(input:checked)) {
+    background: #222;
+    color: #fff;
+}
+
+.song-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.song-title {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.song-duration {
+    font-size: 1rem;
+    color: #aaa;
+}
+
+.song-type-badge {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    background: var(--retro-gray);
+    color: #000;
+    font-family: var(--font-heading);
+}
+
+.song-item.active .song-type-badge {
+    background: var(--retro-yellow);
+}
+
+/* ドロップゾーン */
+.drop-zone {
+    border: 3px dashed var(--retro-gray);
+    padding: 25px 15px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.6);
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.drop-zone:hover {
+    border-color: var(--retro-yellow);
+    background: rgba(245, 209, 63, 0.08);
+}
+
+.drop-zone.dragover {
+    border-color: var(--retro-green);
+    background: rgba(139, 172, 15, 0.15);
+    border-style: solid;
+    animation: pulse-border 0.6s ease infinite alternate;
+}
+
+@keyframes pulse-border {
+    from { border-color: var(--retro-green); }
+    to { border-color: var(--retro-yellow); }
+}
+
+.drop-zone-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+}
+
+.drop-zone-main {
+    font-size: 1.3rem;
+    color: var(--retro-white);
+    font-weight: bold;
+}
+
+.drop-zone-sub {
+    font-size: 1rem;
+    color: var(--retro-gray);
+}
+
+.drop-zone-format {
+    font-size: 0.85rem;
+    color: var(--retro-green);
+    font-family: var(--font-heading);
+    margin-top: 4px;
+}
+
+/* 設定関連 */
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.setting-group label {
+    font-size: 1.2rem;
+    color: var(--retro-white);
+}
+
+input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 20px;
+    width: 10px;
+    background: var(--retro-white);
+    cursor: pointer;
+    margin-top: -6px;
+    box-shadow: 2px 2px 0px #000;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+    background: var(--retro-gray);
+    border: 2px solid #000;
+}
+
+.setting-val {
+    align-self: flex-end;
+    font-family: var(--font-heading);
+    color: var(--retro-yellow);
+}
+
+.how-to-play {
+    margin-top: auto;
+    background: #000;
+    border: 2px solid var(--retro-gray);
+    padding: 15px;
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+.how-to-play h3 {
+    color: var(--retro-green);
+    margin-bottom: 10px;
+    font-family: var(--font-heading);
+}
+
+/* ゲーム画面 (HUD) */
+#screen-game {
+    padding: 0;
+}
+
+#game-canvas {
+    width: 100%;
+    height: 580px; /* 640 - 60 */
+    display: block;
+    background: #000; /* fallback */
+}
+
+#hud {
+    height: 60px;
+    background: #000;
+    border-top: 4px solid var(--retro-white);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    font-family: var(--font-heading);
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    z-index: 10;
+}
+
+.hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.hud-middle {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hud-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hud-label {
+    color: var(--retro-gray);
+    font-size: 0.8rem;
+}
+
+.hud-val {
+    color: var(--retro-white);
+    font-size: 1.2rem;
+}
+
+/* HPバー */
+.hp-bar-container {
+    width: 130px;
+    height: 16px;
+    background: #000;
+    border: 2px solid var(--retro-gray);
+    position: relative;
+}
+
+.hp-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--retro-green);
+    transition: width 0.1s ease;
+}
+
+/* 進捗バー */
+.progress-bar-container {
+    width: 100px;
+    height: 12px;
+    background: #000;
+    border: 2px solid var(--retro-gray);
+    position: relative;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--retro-green);
+}
+
+#hud-progress-text {
+    position: absolute;
+    top: -18px;
+    right: 0;
+    font-size: 0.7rem;
+    color: var(--retro-gray);
+}
+
+/* オーバーレイ */
+.game-overlay-msg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 580px;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.game-overlay-msg.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.glow-box {
+    background: #000;
+    border: 4px solid var(--retro-white);
+    padding: 40px;
+    text-align: center;
+    box-shadow: var(--shadow-retro);
+}
+
+.glow-box p {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    color: var(--retro-gray);
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* 判定ポップアップテキスト */
+.judgment-text {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 20;
+    animation: popup 0.8s ease-out forwards;
+}
+
+.judgment-perfect { color: var(--retro-yellow); text-shadow: 2px 2px 0px var(--retro-red); }
+.judgment-great { color: var(--retro-green); text-shadow: 2px 2px 0px var(--retro-darkgreen); }
+.judgment-normal { color: var(--retro-white); text-shadow: 2px 2px 0px var(--retro-gray); }
+.judgment-miss { color: var(--retro-red); font-size: 1.2rem; text-shadow: 2px 2px 0px #000; }
+
+@keyframes popup {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+    20% { transform: translate(-50%, -70%) scale(1.2); }
+    80% { opacity: 1; transform: translate(-50%, -80%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -100%) scale(1); }
+}
+
+/* リザルト画面 */
+#screen-result {
+    justify-content: center;
+    align-items: center;
+    background: rgba(26, 26, 36, 0.95);
+}
+
+.result-panel {
+    background: #000;
+    border: var(--border-style);
+    box-shadow: var(--shadow-retro);
+    padding: 40px;
+    width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#result-title {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    margin-bottom: 10px;
+    color: var(--retro-red);
+    text-shadow: 4px 4px 0px #000;
+}
+
+#res-song {
+    font-size: 1.5rem;
+    color: var(--retro-gray);
+    margin-bottom: 30px;
+}
+
+.result-stats {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 40px;
+    font-family: var(--font-heading);
+}
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px dashed var(--retro-gray);
+    padding-bottom: 5px;
+}
+
+.result-row.total-score {
+    font-size: 1.5rem;
+    color: var(--retro-yellow);
+    border-bottom: 4px solid var(--retro-yellow);
+    margin-bottom: 10px;
+}
+
+.res-label {
+    color: var(--retro-white);
+}
+
+.res-val {
+    color: var(--retro-white);
+}
+
+.result-buttons {
+    display: flex;
+    gap: 20px;
+}
+
+.btn {
+    font-family: var(--font-heading);
+    background: #000;
+    border: 4px solid var(--retro-white);
+    color: var(--retro-white);
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-retro);
+}
+
+.btn:hover {
+    background: var(--retro-white);
+    color: #000;
+}
+
+.btn-primary {
+    border-color: var(--retro-yellow);
+    color: var(--retro-yellow);
+}
+
+.btn-primary:hover {
+    background: var(--retro-yellow);
+    color: #000;
+}

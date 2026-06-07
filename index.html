@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeatFlyer - Retro Rhythm Action</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container">
+        <!-- 背景ビジュアル（ネオンエフェクト用） -->
+        <div class="bg-glow"></div>
+        <div class="scanlines"></div>
+
+        <!-- 1. タイトル＆メニュー画面 -->
+        <div id="screen-menu" class="screen active">
+            <h1 class="game-title">BEAT<span class="neon-text">FLYER</span></h1>
+            <p class="game-subtitle">RETRO RHYTHM GRAVITY ACTION</p>
+
+            <div class="menu-layout">
+                <!-- ステージ・曲選択 -->
+                <div class="panel selection-panel">
+                    <h2>STAGE SELECT</h2>
+                    
+                    <div class="difficulty-selector">
+                        <label class="diff-btn"><input type="radio" name="difficulty" value="EASY"> EASY</label>
+                        <label class="diff-btn"><input type="radio" name="difficulty" value="NORMAL" checked> NORMAL</label>
+                        <label class="diff-btn"><input type="radio" name="difficulty" value="HARD"> HARD</label>
+                    </div>
+
+                    <div id="song-list" class="song-list">
+                        <!-- 動的に追加される -->
+                    </div>
+                </div>
+
+                <!-- カスタム曲アップロードと設定 -->
+                <div class="panel settings-panel">
+                    <h2>IMPORT CUSTOM MUSIC</h2>
+                    <div id="drop-zone" class="drop-zone">
+                        <div class="drop-zone-icon">🎵</div>
+                        <p class="drop-zone-main">ここに音楽ファイルをドロップ</p>
+                        <p class="drop-zone-sub">またはクリックしてファイルを選択</p>
+                        <p class="drop-zone-format">MP3 / WAV / OGG / FLAC 対応</p>
+                        <input type="file" id="file-input" accept="audio/*" style="display: none;">
+                    </div>
+
+                    <div class="volume-controls">
+                        <h2>SETTINGS</h2>
+                        <div class="control-group">
+                            <label for="volume-bgm">BGM VOLUME</label>
+                            <input type="range" id="volume-bgm" min="0" max="1" step="0.05" value="0.7">
+                            <span id="val-bgm">70%</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="volume-sfx">SE VOLUME</label>
+                            <input type="range" id="volume-sfx" min="0" max="1" step="0.05" value="0.5">
+                            <span id="val-sfx">50%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="how-to-play">
+                <h3>HOW TO PLAY</h3>
+                <p>攻撃（レーン1〜4）：<strong>D, F, J, K</strong> または <strong>←, ↓, ↑, → (矢印キー)</strong></p>
+                <p>画面下部のレーンを直接クリック/タップでも攻撃可能！</p>
+                <p>リタイア：<strong>Escape</strong></p>
+                <p>リズムに合わせて迫る敵をタイミングよく倒し、生き残れ！</p>
+            </div>
+        </div>
+
+        <!-- 2. ゲームプレイ画面 -->
+        <div id="screen-game" class="screen">
+            <div class="game-hud">
+                <div class="hud-left">
+                    <div class="hud-item">
+                        <span class="hud-label">SONG:</span>
+                        <span id="hud-song-title" class="hud-val">---</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">HP:</span>
+                        <div class="hp-bar-container">
+                            <div id="hud-hp-bar" class="hp-bar"></div>
+                        </div>
+                        <span id="hud-hp-text" class="hud-val">100/100</span>
+                    </div>
+                </div>
+                <div class="hud-middle">
+                    <div class="hud-item">
+                        <span class="hud-label">COMBO:</span>
+                        <span id="hud-combo" class="hud-val" style="color: var(--retro-yellow); font-size: 1.5rem;">0</span>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <div class="hud-item">
+                        <span class="hud-label">SCORE:</span>
+                        <span id="hud-score" class="hud-val">000000</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">PROGRESS:</span>
+                        <div class="progress-bar-container">
+                            <div id="hud-progress-bar" class="progress-bar"></div>
+                        </div>
+                        <span id="hud-progress-text" class="hud-val">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <canvas id="game-canvas"></canvas>
+
+            <div id="ready-overlay" class="game-overlay-msg active">
+                <div class="glow-box">
+                    <h1 class="neon-text">BEAT FLYER</h1>
+                    <h2 class="neon-subtext">RHYTHM COMBAT</h2>
+                    <p style="font-size: 0.9rem; color: var(--retro-white); line-height: 1.6; margin-top: 10px;">
+                        キー操作: D, F, J, K または 矢印キー<br>
+                        画面下部のレーンをクリック/タップでも攻撃可能！
+                    </p>
+                    <p>クリックしてスタート</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. リザルト画面 -->
+        <div id="screen-result" class="screen">
+            <div class="result-panel">
+                <h1 id="result-title" class="neon-text">STAGE CLEAR!</h1>
+                <div id="res-song">---</div>
+                
+                <div class="result-stats">
+                    <div class="result-row total-score">
+                        <span class="res-label">TOTAL SCORE</span>
+                        <span id="res-score" class="res-val">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="res-label">MAX COMBO</span>
+                        <span id="res-combo" class="res-val">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="res-label">PERFECT</span>
+                        <span id="res-perfect" class="res-val" style="color: var(--retro-yellow);">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="res-label">GREAT</span>
+                        <span id="res-great" class="res-val" style="color: var(--retro-green);">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="res-label">NORMAL</span>
+                        <span id="res-normal" class="res-val" style="color: var(--retro-white);">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="res-label">COMPLETION</span>
+                        <span id="res-progress" class="res-val">0%</span>
+                    </div>
+                </div>
+
+                <div class="result-buttons">
+                    <button id="btn-retry" class="btn btn-primary">RETRY</button>
+                    <button id="btn-menu" class="btn">STAGE SELECT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ゲームロジック -->
+    <script src="game.js"></script>
+</body>
+</html>
